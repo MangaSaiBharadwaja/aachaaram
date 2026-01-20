@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Understanding the Universe - A Journey</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .book-container {
+            position: relative;
+            width: 90vw;
+            max-width: 1200px;
+            height: 80vh;
+            max-height: 800px;
+            perspective: 2000px;
+        }
+
+        .book {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.8s ease;
+        }
+
+        .page {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            background: #fffef0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transform-origin: left center;
+            transition: transform 1s ease;
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            overflow: hidden;
+        }
+
+        .page.left {
+            left: 0;
+            border-right: 2px solid #d4d0c8;
+        }
+
+        .page.right {
+            right: 0;
+            border-left: 2px solid #d4d0c8;
+        }
+
+        /* Page 1 - Left side (cover/title) */
+        .page-1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 2.5em;
+            font-weight: bold;
+            text-align: center;
+            z-index: 3;
+        }
+
+        /* Page 2 - Right side (Thanks to Sai Master) */
+        .page-2 {
+            background-image: url('static/images/Masters.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+            z-index: 2;
+        }
+
+        .page-2::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .page-2-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            color: white;
+        }
+
+        .page-2-content h1 {
+            font-size: 3em;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8);
+            margin-bottom: 20px;
+            animation: fadeInDown 1.5s ease;
+        }
+
+        .page-2-content p {
+            font-size: 1.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            animation: fadeInUp 2s ease;
+        }
+
+        /* Page 3 - Sanskrit text with animation */
+        .page-3 {
+            background: linear-gradient(to bottom, #fffef0 0%, #f5f3e8 100%);
+            z-index: 1;
+        }
+
+        .page-3-content {
+            text-align: center;
+            width: 100%;
+        }
+
+        .sanskrit-text {
+            font-size: 1.8em;
+            line-height: 1.8;
+            color: #5a3a1a;
+            font-weight: 500;
+            letter-spacing: 1px;
+            opacity: 0;
+            transform: scale(0.8);
+            animation: textReveal 2s ease forwards;
+            padding: 40px;
+            border: 3px double #8b6914;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Page 4 - Placeholder for future content */
+        .page-4 {
+            background: #fffef0;
+            z-index: 0;
+        }
+
+        /* Book opening animation */
+        .book.open .page-1 {
+            transform: rotateY(-180deg);
+        }
+
+        .book.open-second .page-2 {
+            transform: rotateY(-180deg);
+        }
+
+        /* Navigation buttons */
+        .nav-buttons {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 10;
+        }
+
+        .nav-btn {
+            padding: 15px 30px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #667eea;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: scale(1);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes textReveal {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) rotateX(-20deg);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(0.95) rotateX(-10deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotateX(0deg);
+            }
+        }
+
+        /* Page counter */
+        .page-counter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN FOR ALL DEVICES
+           ============================================ */
+
+        /* Large Desktop (1920px and above) */
+        @media (min-width: 1920px) {
+            .book-container {
+                max-width: 1600px;
+                max-height: 1000px;
+            }
+
+            .page-1 {
+                font-size: 3.5em;
+            }
+
+            .page-2-content h1 {
+                font-size: 4em;
+            }
+
+            .page-2-content p {
+                font-size: 2em;
+            }
+
+            .sanskrit-text {
+                font-size: 2.2em;
+                padding: 50px;
+            }
+
+            .nav-btn {
+                padding: 18px 40px;
+                font-size: 1.3em;
+            }
+
+            .page-counter {
+                padding: 12px 25px;
+                font-size: 1.2em;
+            }
+        }
+
+        /* Standard Desktop & Laptop (1024px to 1919px) */
+        @media (min-width: 1024px) and (max-width: 1919px) {
+            .book-container {
+                width: 90vw;
+                height: 80vh;
+            }
+
+            .page {
+                padding: 50px;
+            }
+
+            .page-1 {
+                font-size: 2.5em;
+            }
+
+            .page-2-content h1 {
+                font-size: 3em;
+            }
+
+            .page-2-content p {
+                font-size: 1.5em;
+            }
+
+            .sanskrit-text {
+                font-size: 1.8em;
+                padding: 40px;
+            }
+        }
+
+        /* Tablets in Landscape (768px to 1023px) */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .book-container {
+                width: 95vw;
+                height: 85vh;
+                perspective: 1500px;
+            }
+
+            .page {
+                padding: 35px;
+            }
+
+            .page-1 {
+                font-size: 2em;
+            }
+
+            .page-2-content h1 {
+                font-size: 2.2em;
+                margin-bottom: 15px;
+            }
+
+            .page-2-content p {
+                font-size: 1.2em;
+            }
+
+            .sanskrit-text {
+                font-size: 1.4em;
+                padding: 25px;
+                line-height: 1.7;
+            }
+
+            .nav-btn {
+                padding: 12px 25px;
+                font-size: 1em;
+            }
+
+            .page-counter {
+                padding: 8px 16px;
+                font-size: 0.95em;
+                top: 15px;
+                right: 15px;
+            }
+
+            .nav-buttons {
+                bottom: 20px;
+                gap: 15px;
+            }
+        }
+
+        /* Tablets in Portrait (481px to 767px) */
+        @media (min-width: 481px) and (max-width: 767px) {
+            body {
+                overflow: auto;
+            }
+
+            .book-container {
+                width: 95vw;
+                height: 90vh;
+                perspective: 1200px;
+            }
+
+            .page {
+                padding: 25px;
+            }
+
+            .page-1 {
+                font-size: 1.8em;
+            }
+
+            .page-1 div:first-child > div {
+                font-size: 0.6em !important;
+                margin-top: 20px !important;
+            }
+
+            .page-2-content h1 {
+                font-size: 1.8em;
+                margin-bottom: 12px;
+            }
+
+            .page-2-content p {
+                font-size: 1em;
+                margin-top: 15px !important;
+            }
+
+            .page-2-content p:last-child {
+                margin-top: 25px !important;
+            }
+
+            .sanskrit-text {
+                font-size: 1.2em;
+                padding: 20px;
+                line-height: 1.6;
+                letter-spacing: 0.5px;
+            }
+
+            .nav-btn {
+                padding: 10px 20px;
+                font-size: 0.95em;
+            }
+
+            .page-counter {
+                padding: 6px 12px;
+                font-size: 0.85em;
+                top: 10px;
+                right: 10px;
+            }
+
+            .nav-buttons {
+                bottom: 15px;
+                gap: 12px;
+            }
+
+            .page-4 h2 {
+                font-size: 1.3em;
+            }
+
+            .page-4 p {
+                font-size: 0.95em;
+            }
+        }
+
+        /* Mobile Devices (up to 480px) */
+        @media (max-width: 480px) {
+            body {
+                overflow: auto;
+            }
+
+            .book-container {
+                width: 100vw;
+                height: 95vh;
+                perspective: 1000px;
+            }
+
+            .page {
+                padding: 20px;
+                width: 100%;
+                border: none !important;
+            }
+
+            .page.left {
+                border-right: none;
+            }
+
+            .page.right {
+                border-left: none;
+            }
+
+            .page-1 {
+                font-size: 1.5em;
+                padding: 30px 20px;
+            }
+
+            .page-1 div:first-child > div {
+                font-size: 0.65em !important;
+                margin-top: 20px !important;
+            }
+
+            .page-2-content h1 {
+                font-size: 1.4em;
+                margin-bottom: 10px;
+            }
+
+            .page-2-content p {
+                font-size: 0.85em;
+                margin-top: 10px !important;
+            }
+
+            .page-2-content p:nth-child(2) {
+                font-size: 0.8em !important;
+            }
+
+            .page-2-content p:last-child {
+                margin-top: 20px !important;
+                font-size: 0.75em !important;
+            }
+
+            .sanskrit-text {
+                font-size: 1em;
+                padding: 15px;
+                line-height: 1.5;
+                letter-spacing: 0.3px;
+                border-width: 2px;
+            }
+
+            .nav-btn {
+                padding: 8px 16px;
+                font-size: 0.85em;
+                border-radius: 20px;
+            }
+
+            .page-counter {
+                padding: 5px 10px;
+                font-size: 0.75em;
+                top: 8px;
+                right: 8px;
+            }
+
+            .nav-buttons {
+                bottom: 10px;
+                gap: 10px;
+            }
+
+            .page-4 h2 {
+                font-size: 1.1em;
+            }
+
+            .page-4 p {
+                font-size: 0.85em;
+                margin-top: 15px !important;
+            }
+
+            /* Adjust perspective for better mobile experience */
+            .book {
+                transition: transform 0.6s ease;
+            }
+
+            .page {
+                transition: transform 0.8s ease;
+            }
+        }
+
+        /* Extra Small Devices (320px and below) */
+        @media (max-width: 320px) {
+            .page-1 {
+                font-size: 1.2em;
+            }
+
+            .page-2-content h1 {
+                font-size: 1.1em;
+            }
+
+            .page-2-content p {
+                font-size: 0.75em;
+            }
+
+            .sanskrit-text {
+                font-size: 0.85em;
+                padding: 12px;
+            }
+
+            .nav-btn {
+                padding: 6px 12px;
+                font-size: 0.75em;
+            }
+        }
+
+        /* Landscape mode for mobile devices */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .book-container {
+                height: 98vh;
+            }
+
+            .page {
+                padding: 15px;
+            }
+
+            .page-1 {
+                font-size: 1.3em;
+            }
+
+            .page-2-content h1 {
+                font-size: 1.5em;
+            }
+
+            .page-2-content p {
+                font-size: 0.9em;
+                margin-top: 8px !important;
+            }
+
+            .sanskrit-text {
+                font-size: 1em;
+                padding: 15px;
+            }
+
+            .nav-buttons {
+                bottom: 8px;
+            }
+
+            .nav-btn {
+                padding: 6px 15px;
+                font-size: 0.8em;
+            }
+
+            .page-counter {
+                padding: 4px 8px;
+                font-size: 0.7em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="book-container">
+        <div class="page-counter">
+            Page <span id="currentPage">1</span> of 4
+        </div>
+
+        <div class="book" id="book">
+            <!-- Page 1: Title/Cover -->
+            <div class="page left page-1">
+                <div>
+                    Understanding<br>the Universe<br>
+                    <div style="font-size: 0.5em; margin-top: 30px;">A Step by Step Journey</div>
+                </div>
+            </div>
+
+            <!-- Page 2: Thanks to Sai Master -->
+            <div class="page right page-2">
+                <div class="page-2-content">
+                    <h1>🙏 Thanks to Sai Master 🙏</h1>
+                    <p>For illuminating the path to understanding</p>
+                    <p style="margin-top: 20px; font-size: 1.2em;">With deep gratitude and reverence</p>
+                    <p style="margin-top: 40px; font-style: italic;">May this journey bring wisdom and enlightenment</p>
+                </div>
+            </div>
+
+            <!-- Page 3: Sanskrit text -->
+            <div class="page left page-3">
+                <div class="page-3-content">
+                    <div class="sanskrit-text">
+                        अयं (नलः) चतुर्दशसु विद्यासु अधीति-बोध-आचरण-प्रचारैणः उपाधिभिः दशाः चतस्रः प्रणयन्, स्वयं चतुर्दशत्वं कुतः कृतवान् (इति अहं) न वेद्मि
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page 4: Future content placeholder -->
+            <div class="page right page-4">
+                <div style="text-align: center; color: #999;">
+                    <h2>To be continued...</h2>
+                    <p style="margin-top: 20px;">More wisdom awaits on the journey ahead</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="nav-btn" id="prevBtn" onclick="previousPage()" disabled>← Previous</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextPage()">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentPageNum = 1;
+        const totalPages = 4;
+        const book = document.getElementById('book');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const pageCounter = document.getElementById('currentPage');
+
+        function updateButtons() {
+            prevBtn.disabled = currentPageNum === 1;
+            nextBtn.disabled = currentPageNum === totalPages;
+            pageCounter.textContent = currentPageNum;
+        }
+
+        function nextPage() {
+            if (currentPageNum < totalPages) {
+                currentPageNum++;
+                
+                if (currentPageNum === 2) {
+                    book.classList.add('open');
+                } else if (currentPageNum === 3) {
+                    book.classList.add('open-second');
+                }
+                
+                updateButtons();
+            }
+        }
+
+        function previousPage() {
+            if (currentPageNum > 1) {
+                currentPageNum--;
+                
+                if (currentPageNum === 1) {
+                    book.classList.remove('open');
+                } else if (currentPageNum === 2) {
+                    book.classList.remove('open-second');
+                }
+                
+                updateButtons();
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextPage();
+            } else if (e.key === 'ArrowLeft') {
+                previousPage();
+            }
+        });
+
+        updateButtons();
+    </script>
+</body>
+</html>
